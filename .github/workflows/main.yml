@@ -25,6 +25,8 @@ jobs:
       
       # 步骤5：执行构建流程
       - name: Build APK
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           chmod +x assets/merge_build.sh
           ./assets/merge_build.sh "${{ github.event.inputs.server_name }}" "${{ github.event.inputs.download_url }}"
