@@ -227,7 +227,10 @@ DOWNLOAD_APK() {
         rm -f "${DOWNLOAD_DIR}/${GAME_BUNDLE_ID}.xapk"
     else
         echo "下载 APK..."
-        curl -L -o "${APK_FILE}" "${APK_URL}" || exit 1
+        curl -L --retry 3 --retry-delay 5 \
+             -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36" \
+             -e "https://app.biligame.com/" \
+             -o "${APK_FILE}" "${APK_URL}" || exit 1
     fi
     echo "下载完成: ${APK_FILE}"
 }
