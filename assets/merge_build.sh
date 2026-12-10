@@ -1,5 +1,12 @@
 #!/bin/bash
 # 统一构建脚本，支持 APK / XAPK
+gh_curl() {
+    if [ -n "${GITHUB_TOKEN:-}" ]; then
+        curl -s -H "Authorization: Bearer ${GITHUB_TOKEN}" "$@"
+    else
+        curl -s "$@"
+    fi
+}
 
 BUILD_TOOLS_DIR=$(find ${ANDROID_HOME}/build-tools -maxdepth 1 -type d | sort -V | tail -n 1)
 AAPT_PATH="${BUILD_TOOLS_DIR}/aapt"
@@ -121,7 +128,8 @@ GET_ALL_RELEASES() {
 # 获取指定版本的下载链接与后缀
 GET_RELEASE_DOWNLOAD_INFO() {
     local TARGET_VERSION=$1
-    local RES=$(curl -s "https://api.github.com/repos/JMBQ01/azurlan/releases/tags/${TARGET_VERSION}")
+    local RES
+    RES=$(gh_curl "https://api.github.com/repos/JMBQ01/azurlan/releases/tags/${TARGET_VERSION}")
     local LINK=$(echo "${RES}" | jq -r '.assets[] | select(.name | contains(".rar")) | .browser_download_url' | head -n 1)
     local SUFFIX="rar"
     if [ -z "${LINK}" ] || [ "${LINK}" = "null" ]; then
@@ -158,7 +166,8 @@ TRY_MOD_VERSION() {
 DOWNLOAD_MOD_MENU() {
     local OWNER="JMBQ01" REPO="azurlan"
     echo "下载 MOD 补丁..."
-    local RES=$(curl -s "https://api.github.com/repos/${OWNER}/${REPO}/releases/latest")
+    local RES
+    RES=$(gh_curl "https://api.github.com/repos/${OWNER}/${REPO}/releases/latest")
     JMBQ_VERSION=$(echo "${RES}" | jq -r '.tag_name')
     local LATEST=$JMBQ_VERSION
 
